@@ -3,8 +3,8 @@ import initialDatabase from '../database/db.json'
 export interface Database {
   users: Record<string, unknown>[]
   jobs: Record<string, unknown>[]
-  savedJobs: Record<string, unknown>[]
-  applications: Record<string, unknown>[]
+  savedJobs: unknown[]
+  applications: unknown[]
 }
 
 const STORAGE_KEY = 'careerhub_database'

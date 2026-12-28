@@ -7,7 +7,7 @@ import {
   Clock,
   LogOut,
   Menu,
-  BriefcaseBusiness,
+
 } from 'lucide-react'
 
 import { useNavigate, useSearchParams } from 'react-router-dom'

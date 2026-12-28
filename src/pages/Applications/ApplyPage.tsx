@@ -2,18 +2,8 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate, useParams, Navigate } from 'react-router-dom'
 
-import {
-  ArrowLeft,
-  Send,
-  FileCheck,
-  User,
-  Mail,
-  Phone,
-  FileText,
-  CheckCircle2,
-  AlertCircle,
-} from 'lucide-react'
 
+import { User, FileText, Send, ArrowLeft, Mail, Phone, CheckCircle2, AlertCircle } from 'lucide-react'
 import { jobs } from '../../data/jobs'
 import { useAuth } from '../../context/AuthContext'
 
@@ -57,12 +47,13 @@ const ApplyPage = () => {
 
     const cleanPhone = phone.trim()
     const cleanResume = resumeLink.trim()
-
-    if (!/^[0-9+\-\s()]{10,15}$/.test(cleanPhone)) {
-      setError('Please enter a valid phone number.')
-      return
-    }
-
+   
+if (!/^(?:\d{10}|91\d{10}|\+91\s?\d{10})$/.test(cleanPhone)) {
+  setError('Please enter a valid phone number.')
+  return
+}
+    
+    
     try {
       setSubmitting(true)
 
