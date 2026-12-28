@@ -8,6 +8,7 @@ import {
   LogOut,
   X,
 } from 'lucide-react'
+
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 
@@ -38,27 +39,30 @@ const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
     .toUpperCase()
 
   const handleLogout = () => {
-    logout()
     onClose()
+    logout()
     navigate('/login', { replace: true })
   }
 
   return (
     <>
+      {/* Sidebar overlay */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-40 bg-slate-950/40 lg:hidden"
+          className="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[1px] lg:hidden"
           onClick={onClose}
+          aria-hidden="true"
         />
       )}
 
+      {/* Sidebar */}
       <aside
-        className={`fixed left-0 top-0 z-50 flex h-screen w-64 flex-col border-r border-slate-200 bg-white transition-transform duration-300 lg:translate-x-0 ${
+        className={`fixed left-0 top-0 z-50 flex h-screen w-64 flex-col border-r border-slate-200 bg-white shadow-xl transition-transform duration-300 ease-in-out lg:translate-x-0 lg:shadow-none ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         {/* Logo */}
-        <div className="flex h-20 items-center justify-between border-b border-slate-100 px-6">
+        <div className="flex h-20 shrink-0 items-center justify-between border-b border-slate-100 px-6">
           <div className="flex items-center gap-2">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white">
               <BriefcaseBusiness size={22} />
@@ -69,12 +73,14 @@ const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
             </span>
           </div>
 
+          {/* Close button */}
           <button
+            type="button"
             onClick={onClose}
-            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 lg:hidden"
+            className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 lg:hidden"
             aria-label="Close sidebar"
           >
-            <X size={20} />
+            <X size={21} />
           </button>
         </div>
 
@@ -109,8 +115,8 @@ const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
           </nav>
         </div>
 
-        {/* User Details and Settings */}
-        <div className="border-t border-slate-100 p-4">
+        {/* User details and Settings */}
+        <div className="shrink-0 border-t border-slate-100 p-4">
           <div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-semibold text-indigo-700">
               {initials || 'U'}
@@ -120,6 +126,7 @@ const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
               <p className="truncate text-sm font-semibold text-slate-800">
                 {userName}
               </p>
+
               <p className="truncate text-xs text-slate-500">
                 {userEmail}
               </p>
@@ -135,15 +142,17 @@ const Sidebar = ({ isOpen, onClose }: SidebarProps) => {
             Settings
           </button>
 
-          {/* Mobile-only Logout */}
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-red-500 transition hover:bg-red-50 md:hidden"
-          >
-            <LogOut size={19} />
-            Logout
-          </button>
+          {/* Logout: tablet and mobile only */}
+          {user && (
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-red-500 transition hover:bg-red-50 hover:text-red-600 lg:hidden"
+            >
+              <LogOut size={19} />
+              Logout
+            </button>
+          )}
         </div>
       </aside>
     </>

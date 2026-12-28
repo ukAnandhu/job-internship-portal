@@ -3,10 +3,11 @@ import { useEffect, useState } from 'react'
 import {
   Search,
   MapPin,
-  Filter,
-  ChevronDown,
-  Menu,
+  IndianRupee,
+  Clock,
   LogOut,
+  Menu,
+  BriefcaseBusiness,
 } from 'lucide-react'
 
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -17,16 +18,18 @@ interface HeaderProps {
 }
 
 const Header = ({ onMenuClick }: HeaderProps) => {
+  const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const { user, logout } = useAuth()
-  const navigate = useNavigate()
 
   const [keyword, setKeyword] = useState('')
   const [location, setLocation] = useState('')
   const [experience, setExperience] = useState('Experience')
   const [salary, setSalary] = useState('Salary')
   const [jobType, setJobType] = useState('Job type')
+  const [error, setError] = useState('')
 
+  // Load search filters from URL
   useEffect(() => {
     setKeyword(searchParams.get('q') || '')
     setLocation(searchParams.get('location') || '')
@@ -35,22 +38,24 @@ const Header = ({ onMenuClick }: HeaderProps) => {
     setJobType(searchParams.get('type') || 'Job type')
   }, [searchParams])
 
-  // Disable search when every field is empty/default
-  const isSearchDisabled =
-    !keyword.trim() &&
-    !location.trim() &&
-    experience === 'Experience' &&
-    salary === 'Salary' &&
-    jobType === 'Job type'
+  // Check whether at least one search field is selected
+  const hasSearchCriteria =
+    keyword.trim() !== '' ||
+    location.trim() !== '' ||
+    experience !== 'Experience' ||
+    salary !== 'Salary' ||
+    jobType !== 'Job type'
 
-  const handleLogout = () => {
-    logout()
-    navigate('/login', { replace: true })
-  }
-
+  // Search functionality
   const handleSearch = () => {
-    // Prevent search functionality when disabled
-    if (isSearchDisabled) return
+    if (!hasSearchCriteria) {
+      setError(
+        'Enter a job title or location or any filter to start a search'
+      )
+      return
+    }
+
+    setError('')
 
     const params = new URLSearchParams()
 
@@ -74,194 +79,197 @@ const Header = ({ onMenuClick }: HeaderProps) => {
       params.set('type', jobType)
     }
 
-    navigate({
-      pathname: '/jobs',
-      search: params.toString(),
-    })
+    navigate(`/jobs?${params.toString()}`)
+  }
+
+  // Logout functionality
+  const handleLogout = () => {
+    logout()
+    navigate('/login', { replace: true })
   }
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-100 bg-white px-3 py-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 w-full border-b border-gray-200 bg-white">
+      <div className="flex min-h-[76px] items-center gap-3 px-3 py-3 sm:px-5 lg:px-6">
 
-      {/* Mobile Header */}
-      <div className="mb-3 flex items-center gap-3 lg:hidden">
+        {/* Mobile and tablet sidebar button */}
         <button
           type="button"
           onClick={onMenuClick}
-          aria-label="Open menu"
-          className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"
+          className="shrink-0 rounded-lg p-2 text-gray-600 transition hover:bg-gray-100 lg:hidden"
+          aria-label="Open sidebar"
         >
           <Menu size={23} />
         </button>
 
-        <h1 className="text-lg font-bold text-slate-900">
-          Find Opportunities
-        </h1>
-      </div>
+        {/* Search section */}
+        <div className="min-w-0 flex-1">
+          <div className="mx-auto w-full max-w-4xl">
 
-      <div className="mx-auto max-w-7xl rounded-3xl border border-slate-100 bg-white p-3 sm:p-4">
+            <div className="flex flex-wrap items-center gap-2 rounded-xl border border-gray-200 bg-gray-50 p-2 lg:flex-nowrap">
 
-        {/* Search Section */}
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+              {/* Job title */}
+              <div className="flex min-w-[130px] flex-1 items-center gap-2 px-2">
+                <Search
+                  size={17}
+                  className="shrink-0 text-gray-400"
+                />
 
-          {/* Keyword */}
-          <div className="flex min-h-[68px] flex-1 items-center gap-3 rounded-2xl bg-slate-50 px-4">
-            <Search
-              size={22}
-              className="shrink-0 text-slate-400"
-            />
+                <input
+                  type="text"
+                  value={keyword}
+                  onChange={(e) => {
+                    setKeyword(e.target.value)
+                    setError('')
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') handleSearch()
+                  }}
+                  placeholder="Job title or keyword"
+                  className="w-full min-w-0 bg-transparent py-2 text-sm text-gray-700 outline-none placeholder:text-gray-400"
+                />
+              </div>
 
-            <input
-              type="text"
-              value={keyword}
-              onChange={(e) => setKeyword(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !isSearchDisabled) {
-                  handleSearch()
-                }
-              }}
-              placeholder="Job profile or skill"
-              className="w-full bg-transparent text-base text-slate-700 outline-none placeholder:text-slate-400"
-            />
-          </div>
+              <div className="hidden h-7 w-px bg-gray-200 lg:block" />
 
-          {/* Location */}
-          <div className="flex min-h-[68px] flex-1 items-center gap-3 rounded-2xl bg-slate-50 px-4 lg:border-l lg:border-slate-200 lg:bg-transparent">
-            <MapPin
-              size={22}
-              className="shrink-0 text-slate-400"
-            />
+              {/* Location */}
+              <div className="flex min-w-[110px] flex-1 items-center gap-2 px-2">
+                <MapPin
+                  size={17}
+                  className="shrink-0 text-gray-400"
+                />
 
-            <input
-              type="text"
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !isSearchDisabled) {
-                  handleSearch()
-                }
-              }}
-              placeholder="City or location"
-              className="w-full bg-transparent text-base text-slate-700 outline-none placeholder:text-slate-400"
-            />
-          </div>
+                <input
+                  type="text"
+                  value={location}
+                  onChange={(e) => {
+                    setLocation(e.target.value)
+                    setError('')
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') handleSearch()
+                  }}
+                  placeholder="Location"
+                  className="w-full min-w-0 bg-transparent py-2 text-sm text-gray-700 outline-none placeholder:text-gray-400"
+                />
+              </div>
 
-          {/* Search Button */}
-          <div
-            className={
-              isSearchDisabled
-                ? 'cursor-not-allowed'
-                : 'cursor-pointer'
-            }
-            title={
-              isSearchDisabled
-                ? 'Enter a keyword, location, or select a filter'
-                : 'Search jobs'
-            }
-          >
-            <button
-              type="button"
-              disabled={isSearchDisabled}
-              onClick={handleSearch}
-              className={`flex min-h-[60px] w-full items-center justify-center gap-3 rounded-2xl px-8 text-base font-semibold text-white transition ${
-                isSearchDisabled
-                  ? 'pointer-events-none cursor-not-allowed bg-slate-300 opacity-60'
-                  : 'cursor-pointer bg-gradient-to-r from-indigo-600 to-violet-600 shadow-lg shadow-indigo-200 hover:-translate-y-0.5 hover:shadow-xl'
-              }`}
-            >
-              <Search size={21} />
-              Search
-            </button>
+              {/* Experience */}
+              <div className="flex min-w-[110px] flex-1 items-center gap-2 px-2">
+                <Clock
+                  size={16}
+                  className="shrink-0 text-gray-400"
+                />
+
+                <select
+                  value={experience}
+                  onChange={(e) => {
+                    setExperience(e.target.value)
+                    setError('')
+                  }}
+                  className="w-full min-w-0 cursor-pointer bg-transparent py-2 text-sm text-gray-600 outline-none"
+                >
+                  <option value="Experience">Experience</option>
+                  <option value="Fresher">Fresher</option>
+                  <option value="0-1 Years">0-1 Years</option>
+                  <option value="1-3 Years">1-3 Years</option>
+                  <option value="3-5 Years">3-5 Years</option>
+                  <option value="5+ Years">5+ Years</option>
+                </select>
+              </div>
+
+              {/* Salary */}
+              <div className="flex min-w-[95px] flex-1 items-center gap-2 px-2">
+                <IndianRupee
+                  size={16}
+                  className="shrink-0 text-gray-400"
+                />
+
+                <select
+                  value={salary}
+                  onChange={(e) => {
+                    setSalary(e.target.value)
+                    setError('')
+                  }}
+                  className="w-full min-w-0 cursor-pointer bg-transparent py-2 text-sm text-gray-600 outline-none"
+                >
+                  <option value="Salary">Salary</option>
+                  <option value="0-2 LPA">0-2 LPA</option>
+                  <option value="2-4 LPA">2-4 LPA</option>
+                  <option value="4-6 LPA">4-6 LPA</option>
+                  <option value="6-10 LPA">6-10 LPA</option>
+                  <option value="10+ LPA">10+ LPA</option>
+                </select>
+              </div>
+
+              {/* Job type */}
+              <div className="min-w-[100px] flex-1 px-2">
+                <select
+                  value={jobType}
+                  onChange={(e) => {
+                    setJobType(e.target.value)
+                    setError('')
+                  }}
+                  className="w-full cursor-pointer bg-transparent py-2 text-sm text-gray-600 outline-none"
+                >
+                  <option value="Job type">Job type</option>
+                  <option value="Full Time">Full Time</option>
+                  <option value="Part Time">Part Time</option>
+                  <option value="Internship">Internship</option>
+                  <option value="Contract">Contract</option>
+                  <option value="Remote">Remote</option>
+                  <option value="Hybrid">Hybrid</option>
+                </select>
+              </div>
+
+              {/* Search button */}
+              <button
+                type="button"
+                onClick={handleSearch}
+                className="flex w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 sm:w-auto"
+              >
+                <Search size={17} />
+                Search
+              </button>
+            </div>
+
+            {/* Search validation message */}
+            {error && (
+              <p
+                role="alert"
+                className="mt-2 text-xs font-medium text-red-600"
+              >
+                ⚠ {error}
+              </p>
+            )}
           </div>
         </div>
 
-        {/* Filters and Logout */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
+        {/* Desktop logout only */}
+        {user && (
+          <div className="hidden shrink-0 items-center gap-3 lg:flex">
 
-          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="hidden text-right xl:block">
+              <p className="text-sm font-semibold text-gray-800">
+                {user.name}
+              </p>
 
-            {/* Filter Label */}
-            <span className="flex items-center gap-1 text-xs font-semibold text-slate-400">
-              <Filter size={15} />
-              Filters:
-            </span>
-
-            {/* Experience */}
-            <div className="relative">
-              <select
-                value={experience}
-                onChange={(e) => setExperience(e.target.value)}
-                className="appearance-none rounded-xl border border-slate-200 bg-white py-2.5 pl-3 pr-9 text-xs font-medium text-slate-600 outline-none transition hover:border-indigo-300 focus:border-indigo-500"
-              >
-                <option value="Experience">Experience</option>
-                <option value="Fresher">Fresher</option>
-                <option value="0-1 Years">0-1 Years</option>
-                <option value="1-3 Years">1-3 Years</option>
-                <option value="3-5 Years">3-5 Years</option>
-                <option value="5+ Years">5+ Years</option>
-              </select>
-
-              <ChevronDown
-                size={14}
-                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
-              />
+              <p className="max-w-[140px] truncate text-xs text-gray-500">
+                {user.email}
+              </p>
             </div>
 
-            {/* Salary */}
-            <div className="relative">
-              <select
-                value={salary}
-                onChange={(e) => setSalary(e.target.value)}
-                className="appearance-none rounded-xl border border-slate-200 bg-white py-2.5 pl-3 pr-9 text-xs font-medium text-slate-600 outline-none transition hover:border-indigo-300 focus:border-indigo-500"
-              >
-                <option value="Salary">Salary</option>
-                <option value="0-2 LPA">0-2 LPA</option>
-                <option value="2-4 LPA">2-4 LPA</option>
-                <option value="4-6 LPA">4-6 LPA</option>
-                <option value="6-10 LPA">6-10 LPA</option>
-                <option value="10+ LPA">10+ LPA</option>
-              </select>
-
-              <ChevronDown
-                size={14}
-                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
-              />
-            </div>
-
-            {/* Job Type */}
-            <div className="relative">
-              <select
-                value={jobType}
-                onChange={(e) => setJobType(e.target.value)}
-                className="appearance-none rounded-xl border border-slate-200 bg-white py-2.5 pl-3 pr-9 text-xs font-medium text-slate-600 outline-none transition hover:border-indigo-300 focus:border-indigo-500"
-              >
-                <option value="Job type">Job type</option>
-                <option value="Full Time">Full Time</option>
-                <option value="Internship">Internship</option>
-                <option value="Part Time">Part Time</option>
-                <option value="Remote">Remote</option>
-                <option value="Hybrid">Hybrid</option>
-              </select>
-
-              <ChevronDown
-                size={14}
-                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
-              />
-            </div>
-          </div>
-
-          {/* Logout - Tablet and Laptop */}
-          {user && (
             <button
               type="button"
               onClick={handleLogout}
-              className="hidden items-center justify-center gap-2 rounded-full border border-red-100 px-5 py-3 text-sm font-semibold text-red-500 transition hover:border-red-200 hover:bg-red-50 md:flex"
+              className="flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-600 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
             >
               <LogOut size={17} />
               Logout
             </button>
-          )}
-        </div>
+          </div>
+        )}
+
       </div>
     </header>
   )
